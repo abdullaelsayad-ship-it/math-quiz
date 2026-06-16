@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive mathematics Quiz - Mr. abdalla elsayad</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            --card-gradient-1: linear-gradient(135deg, #ffffff, #fff5f5);
+            --card-gradient-2: linear-gradient(135deg, #ffffff, #f0fdfa);
+            --text-color: #2D3748;
+            --accent-color: #4ECDC4;
+            --accent-hover: #3dbdb4;
+            --shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            --hover-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: var(--text-color);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+            text-shadow: 1px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        /* Student Identity Input Card */
+        .student-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            border-left: 5px solid #FF6B6B;
+        }
+
+        .student-card label {
+            display: block;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #4A5568;
+        }
+
+        .student-card input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #E2E8F0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .student-card input:focus {
+            border-color: #4ECDC4;
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.2);
+        }
+
+        /* Question Cards */
+        .question-card {
+            background: white;
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .question-card:nth-child(odd) {
+            background: var(--card-gradient-1);
+        }
+        .question-card:nth-child(even) {
+            background: var(--card-gradient-2);
+        }
+
+        .question-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .question-num {
+            display: inline-block;
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: bold;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 18px;
+            color: #1A202C;
+        }
+
+        /* Option Options Layout */
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 550px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 12px 15px;
+            border: 2px solid #EDF2F7;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .option-label:hover {
+            border-color: #4ECDC4;
+            background: #F0FDF4;
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            accent-color: #4ECDC4;
+            cursor: pointer;
+        }
+
+        /* Selected State Styling via JS */
+        .option-label.selected {
+            border-color: #4ECDC4;
+            background: #E6FFFA;
+            font-weight: 600;
+        }
+
+        /* Status Colors for Correction Layout */
+        .option-label.correct-ans {
+            border-color: #48BB78 !important;
+            background: #F0FFF4 !important;
+            color: #22543D;
+        }
+        .option-label.wrong-ans {
+            border-color: #F56565 !important;
+            background: #FFF5F5 !important;
+            color: #742A2A;
+        }
+
+        /* Main Submit Actions */
+        .action-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 22px rgba(255, 107, 107, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Results Display Card */
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-shadow: var(--hover-shadow);
+            text-align: center;
+            margin-top: 25px;
+            display: none;
+            animation: fadeIn 0.6s ease forwards;
+            border: 3px dashed #4ECDC4;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-display {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2D3748;
+            margin-bottom: 10px;
+        }
+
+        .feedback-msg {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4);
+        }
+
+        .whatsapp-btn:hover {
+            box-shadow: 0 8px 22px rgba(37, 211, 102, 0.6);
+            background: #20ba5a;
+        }
+
+        .error-msg {
+            color: #E53E3E;
+            font-weight: 600;
+            margin-top: 10px;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Top Title Panel -->
+        <header>
+            <h1>Mr. abdalla elsayad</h1>
+            <p>Interactive mathematics Quiz</p>
+        </header>
+
+        <!-- Student Entry Form -->
+        <div class="student-card">
+            <label for="studentName">Student Full Name /
+</label>
+            <input type="text" id="studentName" placeholder="Enter your name here to unlock the quiz..." required>
+        </div>
+
+        <!-- Dynamic Questions Area -->
+        <form id="quizForm">
+
+            <!-- Question 1 -->
+            <div class="question-card">
+                <span class="question-num">Question 1</span>
+                <div class="question-text">From secondary sources of data collection ..............</div>
+                <div class="options-container">
+                    <label class="option-label"><input type="radio" name="q1" value="a"> (a) personal interview.</label>
+                    <label class="option-label"><input type="radio" name="q1" value="b"> (b) questionnaires.</label>
+                    <label class="option-label"><input type="radio" name="q1" value="c"> (c) employee database.</label>
+                    <label class="option-label"><input type="radio" name="q1" value="d"> (d) observation and measurement.</label>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="question-card">
+                <span class="question-num">Question 2</span>
+                <div class="question-text">From the primary sources of data collection ..............</div>
+                <div class="options-container">
+                    <label class="option-label"><input type="radio" name="q2" value="a"> (a) statistics centers bulletins.</label>
+                    <label class="option-label"><input type="radio" name="q2" value="b"> (b) school student data for the last year.</label>
+                    <label class="option-label"><input type="radio" name="q2" value="c"> (c) questionnaires.</label>
+                    <label class="option-label"><input type="radio" name="q2" value="d"> (d) recorded data of employees of an institution.</label>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="question-card">
+                <span class="question-num">Question 3</span>
+                <div class="question-text">The mass population method is used to collect data in the case of ..............</div>
+                <div class="options-container">
+                    <label class="option-label"><input type="radio" name="q3" value="a"> (a) a patient's blood test.</label>
+                    <label class="option-label"><input type="radio" name="q3" value="b"> (b) testing the quality of a factory's production.</label>
+                    <label class="option-label"><input type="radio" name="q3" value="c"> (c) petroleum exploration in a region.</label>
+                    <label class="option-label"><input type="radio" name="q3" value="d"> (d) elections.</label>
+                </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="question-card">
+                <span class="question-num">Question 4</span>
+                <div class="question-text">The sample method is the appropriate method for all of the following except ..............</div>
+                <div class="options-container">
+                    <label class="option-label"><input type="radio" name="q4" value="a"> (a) factory production inspection.</label>
+                    <label class="option-label"><input type="radio" name="q4" value="b"> (b) examine the desert sands.</label>
+                    <label class="option-label"><input type="radio" name="q4" value="c"> (c) know the population.</label>
+                    <label class="option-label"><input type="radio" name="q4" value="d"> (d) test the patient's blood.</label>
+                </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="question-card">
+                <span class="question-num">Question 5</span>
+                <div class="question-text">Selecting a sample of the layers of the statistical community called the .............. sample.</div>
+                <div class="options-container">
+                    <label class="option-label"><input type="radio" name="q5" value="a"> (a) random</label>
+                    <label class="option-label"><input type="radio" name="q5" value="b"> (b) layer</label>
+                    <label class="option-label"><input type="radio" name="q5" value="c"> (c) biased</label>
+                    <label class="option-label"><input type="radio" name="q5" value="d"> (d) cluster</label>
+                </div>
+            </div>
+
+            <!-- Question 6 -->
+            <div class="question-card">
+                <span class="question-num">Question 6</span>
+                <div class="question-text">One of the advantages of the sample method ..............</div>
+                <div class="options-container">
+                    <label class="option-label"><input type="radio" name="q6" value="a"> (a) accuracy.</label>
+                    <label class="option-label"><input type="radio" name="q6" value="b"> (b) inclusiveness.</label>
+                    <label class="option-label"><input type="radio" name="q6" value="c"> (c) full representation of all community individuals.</label>
+                    <label class="option-label"><input type="radio" name="q6" value="d"> (d) save time and effort.</label>
+                </div>
+            </div>
+
+            <!-- Question 7 -->
+            <div class="question-card">
+                <span class="question-num">Question 7</span>
+                <div class="question-text">If the probability of a student solving a problem is 0.7 , how many of the 20 problems are they expected to solve ?</div>
+                <div class="options-container">
+                    <label class="option-label"><input type="radio" name="q7" value="a"> (a) 7 problems.</label>
+                    <label class="option-label"><input type="radio" name="q7" value="b"> (b) 10 problems.</label>
+                    <label class="option-label"><input type="radio" name="q7" value="c"> (c) 14 problems.</label>
+                    <label class="option-label"><input type="radio" name="q7" value="d"> (d) 20 problems.</label>
+                </div>
+            </div>
+
+            <!-- Question 8 -->
+            <div class="question-card">
+                <span class="question-num">Question 8</span>
+                <div class="question-text">A club plays 30 matches in the general league. If the probability of a draw in a match is 0.3 and the probability of winning is 0.6 , how many matches are they expected to lose ?</div>
+                <div class="options-container">
+                    <label class="option-label"><input type="radio" name="q8" value="a"> (a) 3 matches.</label>
+                    <label class="option-label"><input type="radio" name="q8" value="b"> (b) 9 matches.</label>
+                    <label class="option-label"><input type="radio" name="q8" value="c"> (c) 18 matches.</label>
+                    <label class="option-label"><input type="radio" name="q8" value="d"> (d) 27 matches.</label>
+                </div>
+            </div>
+
+            <!-- Question 9 -->
+            <div class="question-card">
+                <span class="question-num">Question 9</span>
+                <div class="question-text">In the process of producing 300 light bulbs , the number of defective units was 18 units. If the production was 1600 units on one day , how many expected working units on that day ?</div>
+                <div class="options-container">
+                    <label class="option-label"><input type="radio" name="q9" value="a"> (a) 96 units.</label>
+                    <label class="option-label"><input type="radio" name="q9" value="b"> (b) 192 units.</label>
+                    <label class="option-label"><input type="radio" name="q9" value="c"> (c) 576 units.</label>
+                    <label class="option-label"><input type="radio" name="q9" value="d"> (d) 1504 units.</label>
+                </div>
+            </div>
+
+            <!-- Question 10 -->
+            <div class="question-card">
+                <span class="question-num">Question 10</span>
+                <div class="question-text">A hospital with 50 doctors , 250 nurses. A layer sample of 42 individuals was taken in which each layer is represented according to its size. What is the number of doctors in this sample ?</div>
+                <div class="options-container">
+                    <label class="option-label"><input type="radio" name="q10" value="a"> (a) 7 doctors.</label>
+                    <label class="option-label"><input type="radio" name="q10" value="b"> (b) 21 doctors.</label>
+                    <label class="option-label"><input type="radio" name="q10" value="c) "> (c) 28 doctors.</label>
+                    <label class="option-label"><input type="radio" name="q10" value="d"> (d) 35 doctors.</label>
+                </div>
+            </div>
+
+            <!-- Submit Button Trigger -->
+            <div class="action-container">
+                <button type="button" class="btn" onclick="evaluateQuiz()">Finish & Grade Quiz</button>
+                <div id="errorBox" class="error-msg">?? Please type your name and answer all questions first.</div>
+            </div>
+        </form>
+
+        <!-- Final Report UI Element -->
+        <div id="resultCard" class="result-card">
+            <div class="score-display" id="finalScoreText">0 / 10</div>
+            <div class="feedback-msg" id="feedbackMsg"></div>
+            <button type="button" class="btn whatsapp-btn" onclick="sendWhatsApp()">?? Send Your Result via WhatsApp</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Key-Value map matching accurate responses
+        const correctAnswers = {
+            q1: "c", // Employee database is secondary
+            q2: "c", // Questionnaires are a primary sourcing mechanism
+            q3: "d", // Elections must record entire target populations
+            q4: "c", // Censuses find populations, sample tracking is inapplicable here
+            q5: "b", // Layers directly indicate "layer" (stratified) sample properties
+            q6: "d", // Key target optimization of using samples over complete population census
+            q7: "c", // 20 * 0.7 = 14
+            q8: "a", // P(Lose) = 1 - (0.3 + 0.6) = 0.1. 30 * 0.1 = 3 matches
+            q9: "d", // Defective rate = 18/300 = 6%. Working rate = 94%. 1600 * 0.94 = 1504
+            q10: "a" // Total = 300. Ratio = 50/300 = 1/6. 42 * (1/6) = 7 doctors
+        };
+
+        // Add dynamic CSS selection listeners to visual input boxes
+        document.querySelectorAll('.option-label input').forEach(input => {
+            input.addEventListener('change', function() {
+                const siblingLabels = this.closest('.options-container').querySelectorAll('.option-label');
+                siblingLabels.forEach(lbl => lbl.classList.remove('selected'));
+                if(this.checked) {
+                    this.parentElement.classList.add('selected');
+                }
+            });
+        });
+
+        let globallyComputedScore = 0;
+        const totalPossibleScore = Object.keys(correctAnswers).length;
+
+        function evaluateQuiz() {
+            const studentNameInput = document.getElementById('studentName').value.trim();
+            const errorBox = document.getElementById('errorBox');
+            
+            // Validation step
+            let formComplete = true;
+            if (!studentNameInput) {
+                formComplete = false;
+            }
+
+            for (let key in correctAnswers) {
+                const checkedOption = document.querySelector(`input[name="${key}"]:checked`);
+                if (!checkedOption) {
+                    formComplete = false;
+                    break;
+                }
+            }
+
+            if (!formComplete) {
+                errorBox.style.display = 'block';
+                errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            } else {
+                errorBox.style.display = 'none';
+            }
+
+            // Evaluation Loop
+            globallyComputedScore = 0;
+            for (let key in correctAnswers) {
+                const checkedOption = document.querySelector(`input[name="${key}"]:checked`);
+                const parentCardOptions = checkedOption.closest('.options-container').querySelectorAll('.option-label');
+                
+                // Reset styling first
+                parentCardOptions.forEach(lbl => {
+                    lbl.classList.remove('correct-ans', 'wrong-ans');
+                });
+
+                if (checkedOption.value.trim().toLowerCase() === correctAnswers[key]) {
+                    globallyComputedScore++;
+                    checkedOption.parentElement.classList.add('correct-ans');
+                } else {
+                    checkedOption.parentElement.classList.add('wrong-ans');
+                    // Highlight the correct answer alternative
+                    parentCardOptions.forEach(lbl => {
+                        const underlyingRadio = lbl.querySelector('input');
+                        if(underlyingRadio && underlyingRadio.value.trim().toLowerCase() === correctAnswers[key]) {
+                            lbl.classList.add('correct-ans');
+                        }
+                    });
+                }
+            }
+
+            // Score and Feedback formatting
+            const scorePercentage = (globallyComputedScore / totalPossibleScore) * 100;
+            const finalScoreText = document.getElementById('finalScoreText');
+            const feedbackMsg = document.getElementById('feedbackMsg');
+            const resultCard = document.getElementById('resultCard');
+
+            finalScoreText.innerText = `Score: ${globallyComputedScore} / ${totalPossibleScore}`;
+
+            if (scorePercentage === 100) {
+                feedbackMsg.innerText = "?? Excellent!";
+                feedbackMsg.style.color = "#2F855A";
+            } else if (scorePercentage >= 75) {
+                feedbackMsg.innerText = "?? Good job!";
+                feedbackMsg.style.color = "#2B6CB0";
+            } else {
+                feedbackMsg.innerText = "?? Keep practicing!";
+                feedbackMsg.style.color = "#C53030";
+            }
+
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function sendWhatsApp() {
+            const studentName = document.getElementById('studentName').value.trim();
+            const recipientNumber = "+201099613073";
+            const textPayload = `Hello, I’m ${studentName}. My score is ${globallyComputedScore}/${totalPossibleScore}.`;
+            
+            const encodedUrl = `https://wa.me/${recipientNumber.replace('+', '')}?text=${encodeURIComponent(textPayload)}`;
+            window.open(encodedUrl, '_blank');
+        }
+    </script>
+</body>
+</html>
