@@ -552,7 +552,7 @@
         function sendWhatsApp() {
             const studentName = document.getElementById('studentName').value.trim();
             const recipientNumber = "+201099613073";
-            const textPayload = `Hello, I’m ${studentName}. My score is ${globallyComputedScore}/${totalPossibleScore}.`;
+            const textPayload = `Hello, IÂ’m ${studentName}. My score is ${globallyComputedScore}/${totalPossibleScore}.`;
             
             const encodedUrl = `https://wa.me/${recipientNumber.replace('+', '')}?text=${encodeURIComponent(textPayload)}`;
             window.open(encodedUrl, '_blank');
